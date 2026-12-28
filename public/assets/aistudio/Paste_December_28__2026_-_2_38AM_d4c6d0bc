@@ -1,0 +1,972 @@
+讲解这个并给手抄笔记
+一、 题目讲解
+
+题干：以下有关以太网 MAC 地址说法正确的是（ ）。
+图片.png
+
+答案：选 A（MAC 地址全球唯一）
+图片.png
+
+逐项拆解为什么选 A、其他为什么错：
+
+    A 对（规范口径上的“全球唯一”）：标准以太网 MAC 地址（EUI-48）通常按“出厂烧录、全球唯一”来设计，用于在同一局域网（广播域）里区分不同网卡。
+    图片.png
+
+        工科补充（别和现实杠）：工程上存在本地管理地址（LAA，如虚拟网卡/容器/随机化 Wi-Fi MAC）、软件改 MAC（ip link / 驱动覆写）甚至极少数山寨网卡撞号，但计网选择题默认按 IEEE 分配规范答 A。
+
+    B 错（位数算错）：以太网 MAC 地址是 48 位（6 字节），不是 56 位。
+    图片.png
+
+    C 错（十六进制位数算错）：48 位转成十六进制一共是 48/4=12 个十六进制数（常写成 AA:BB:CC:DD:EE:FF 或 AA-BB-CC-DD-EE-FF），不是“前八后八”（共 16 个十六进制数）。分配规则是：前 3 字节（6 个十六进制数）为 OUI（组织唯一标识符，由 IEEE 分配），后 3 字节（6 个十六进制数）由厂商自行分配。
+    图片.png
+
+    D 错（作用域搞混）：MAC 地址是数据链路层/局域网概念，跨路由器转发时帧头里的 MAC 会逐跳重写；并不是 Internet 里“每个设备都必须有 MAC”（比如某些纯点对点链路、虚拟隧道或特定非以太网接口就不依赖传统以太网 MAC）。
+
+二、 手抄笔记
+
+    【以太网 MAC 地址 · 速记卡】
+
+        长度：48 bit = 6 Byte = 12 个十六进制位（别记成 56 位或 16 位 hex）。
+        图片.png
+
+        结构：前 3B（6 hex）OUI 厂商码 + 后 3B（6 hex）序列号；标准口径下全球唯一（做题选 A，现实有 LAA/改 MAC）。
+        图片.png
+
+        作用域：局域网内逐跳有效，过路由器会换 MAC（端到端寻址靠 IP）。
+
+你先把原题目抄一下  然后再逐个讲解 尤其是 CD 我有点 似懂非懂
+原题目
+
+    1【单选题】以下有关以太网MAC地址说法正确的是（）。
+
+        A MAC地址全球唯一
+
+        B MAC地址56位
+
+        C MAC地址中前八位十六进制数由IEEE统一分配，后八位十六进制数由厂商自行分配
+
+        D Internet中每个设备都有MAC地址
+        图片.png
+
+逐个选项讲解
+
+    A：MAC地址全球唯一（规范口径下正确，做题选它）
+    图片.png
+
+        以太网 MAC 地址按标准设计是烧录在网卡里的“硬件身份证”，目的是在同一局域网里不撞名。
+        图片.png
+
+        工程补充：现实里确实有本地管理地址、虚拟网卡、随机化 MAC 或手动改 MAC，但计网选择题默认考规范定义，所以按对处理。
+
+    B：MAC地址56位（错）
+    图片.png
+
+        标准以太网 MAC 是 48 位（6 字节），56 位属于凑出来的干扰项。
+
+    C：MAC地址中前八位十六进制数由IEEE统一分配，后八位十六进制数由厂商自行分配（错）
+    图片.png
+
+        位数算错了：48 位换成十六进制是 48÷4=12 个十六进制字符，不是 8+8=16 个。
+        图片.png
+
+        正确切分是：前 6 个十六进制数（3 字节）为 OUI（IEEE 分配），后 6 个十六进制数（3 字节）由厂商分配。
+
+    D：Internet中每个设备都有MAC地址（错）
+    图片.png
+
+        MAC 是局域网/链路层概念，跨路由器时帧头里的 MAC 会逐跳改写；而且并不是所有网络接口/隧道或非以太网链路都像传统以太网那样依赖 MAC 地址。
+
+重点拆解：为什么 C 会让人似懂非懂？
+
+C 选项最阴的地方在于“前半句像真的、后半句也像真的，唯独数字对不上”，属于典型的“概念嫁接题”：
+
+    1.
+
+    概念本身没编瞎：IEEE 确实负责分配厂商前缀（OUI），厂商也确实负责分配后面的编号。
+    2.
+
+    错在进制换算：
+
+        1 个十六进制位 = 4 个二进制位（bit）。
+
+        MAC 总长 = 48 bit → 48/4=12 个十六进制位（也就是常说的 XX:XX:XX:XX:XX:XX）。
+
+        C 说的“前八后八”一共 16 个十六进制位，对应的是 16×4=64 bit，直接超出了标准 48 位 MAC 的长度。
+        图片.png
+    3.
+
+    做题秒杀口诀：看到 MAC 题里出现 56 位、前八后八 hex 这类数字，先拿 48 bit = 6 Byte = 12 hex 核对一遍，基本就能排掉一半干扰项。
+    图片.png
+
+OUI 讲讲英文全称？ 以及举一些例子？
+
+OUI 的英文全称是 Organizationally Unique Identifier（组织唯一标识符）。
+
+在标准 48 位（6 字节）以太网 MAC 地址里，它占前 3 个字节（24 bit，即 6 个十六进制字符），由 IEEE 统一分配给厂商或组织，用来标识“这块网卡/设备出自哪家”；后 3 个字节由厂商自行编号（在 EUI-64 等扩展格式里也会衍生出更长的组织前缀）。
+常见 OUI 例子（顺便认认“网卡血统”）
+
+    00:50:56 / 00:0C:29：常见于 VMware 虚拟网卡（做虚拟机/抓包时一眼能认出）。
+
+    08:00:27：常见于 VirtualBox 虚拟网卡。
+
+    52:54:00：常见于 QEMU / KVM / libvirt 虚拟网卡。
+
+    B8:27:EB / DC:A6:32 / D8:3A:DD：常见于树莓派（Raspberry Pi）系列。
+
+    00:15:5D：常见于 Microsoft Hyper-V 虚拟网卡。
+
+    FC:34:97 / 3C:7C:3F：常见于华硕（ASUS）等硬件厂商的某些批次。
+
+顺手避坑
+
+    别把“厂商前缀”当成“绝对防伪”：现实里抓包看到 00:50:56 大概率是虚拟机，但 MAC 地址可以被驱动/系统覆写（LAA 或手动改 MAC），所以 OUI 只能算归属线索，不能当安全认证。
+
+    多网卡/代工现状：大厂会申请多个 OUI，有些 ODM/白牌设备也会用代工厂或复用的前缀，查表时按前 6 位十六进制数匹配即可。
+
+Windows PowerShell
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+ 
+
+Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
+
+ 
+
+PS C:\Users\VincentZyu> fastfetch.exe
+
+/////////////////  /////////////////    VincentZyu@DESKTOP-28AGCCU
+
+/////////////////  /////////////////    --------------------------
+
+/////////////////  /////////////////    备注: VincentZyu-福建厦门-打游戏开发电脑-241
+
+/////////////////  /////////////////    OS: Windows 11 IoT 企业版 LTSC (24H2) x86_64
+
+/////////////////  /////////////////    Host: BATTLE-AX B660M-D
+
+/////////////////  /////////////////    Kernel: WIN32_NT 10.0.26100.7171
+
+/////////////////  /////////////////    Uptime: 4 days, 5 hours, 26 mins
+
+/////////////////  /////////////////    Packages: 10 (scoop)
+
+                                        Shell: Windows PowerShell 5.1.26100.7019
+
+/////////////////  /////////////////    Display (U34G2G4R3): 3440x1440 in 34", 144 Hz [External]
+
+/////////////////  /////////////////    WM: Desktop Window Manager 10.0.26100.7019
+
+/////////////////  /////////////////    WM Theme: Custom - Navy blue (System: Dark, Apps: Dark)
+
+/////////////////  /////////////////    Theme: Fluent
+
+/////////////////  /////////////////    Icons: Recycle Bin
+
+/////////////////  /////////////////    Font: Microsoft YaHei UI (12pt) [Caption / Menu / Message / Status]
+
+/////////////////  /////////////////    Cursor: Windows 默认 (32px)
+
+/////////////////  /////////////////    Terminal: Windows Terminal 1.25.3551.0
+
+                                        Terminal Font: Cascadia Mono (12pt)
+
+                                        CPU: 12th Gen Intel(R) Core(TM) i5-12400F (12) @ 4.40 GHz
+
+                                        GPU 1: Parsec Virtual Display Adapter
+
+                                        GPU 2: Todesk Virtual Display Adapter
+
+                                        GPU 3: OrayIddDriver Device
+
+                                        GPU 4: MuMu Virtual Display Adapter
+
+                                        GPU 5: GameViewer Virtual Display Adapter
+
+                                        GPU 6: NVIDIA GeForce RTX 3060 @ 2.12 GHz (11.83 GiB) [Discrete]
+
+                                        Memory: 19.64 GiB / 31.84 GiB (62%)
+
+                                        Swap: 2.96 GiB / 20.00 GiB (15%)
+
+                                        Disk (C:\): 200.13 GiB / 236.44 GiB (85%) - NTFS
+
+                                        Disk (D:\): 371.24 GiB / 465.76 GiB (80%) - NTFS
+
+                                        Disk (E:\): 70.12 GiB / 476.92 GiB (15%) - NTFS
+
+                                        Disk (G:\): 891.00 GiB / 953.85 GiB (93%) - NTFS
+
+                                        Disk (K:\): 84.95 MiB / 28.65 GiB (0%) - NTFS [External]
+
+                                        Disk (X:\): 184.61 GiB / 465.75 GiB (40%) - NTFS
+
+                                        Disk (Y:\): 279.98 GiB / 298.09 GiB (94%) - NTFS
+
+                                        Local IP (Ethernet): 192.168.31.241/24
+
+                                        Locale: zh-CN
+
+ 
+
+ 
+
+ 
+
+PS C:\Users\VincentZyu> ipconfig.exe
+
+ 
+
+Windows IP Configuration
+
+ 
+
+ 
+
+Ethernet adapter Ethernet:
+
+ 
+
+   Connection-specific DNS Suffix  . :
+
+   IPv4 Address. . . . . . . . . . . : 192.168.31.241
+
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+
+   Default Gateway . . . . . . . . . : 192.168.31.1
+
+ 
+
+Tunnel adapter Teredo Tunneling Pseudo-Interface:
+
+ 
+
+   Connection-specific DNS Suffix  . :
+
+   IPv6 Address. . . . . . . . . . . : 2001:0:14c9:d502:38a8:4205:8ffa:546b
+
+   Link-local IPv6 Address . . . . . : fe80::38a8:4205:8ffa:546b%8
+
+   Default Gateway . . . . . . . . . : ::
+
+ 
+
+Ethernet adapter vEthernet (WSL (Hyper-V firewall)):
+
+ 
+
+   Connection-specific DNS Suffix  . :
+
+   Link-local IPv6 Address . . . . . : fe80::ac7:befb:27c8:190c%27
+
+   IPv4 Address. . . . . . . . . . . : 172.23.192.1
+
+   Subnet Mask . . . . . . . . . . . : 255.255.240.0
+
+   Default Gateway . . . . . . . . . :
+
+PS C:\Users\VincentZyu> 
+
+ 
+
+Linux zyu 6.12.43+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.43-1 (2025-08-27) x86_64
+
+ 
+
+The programs included with the Debian GNU/Linux system are free software;
+
+the exact distribution terms for each program are described in the
+
+individual files in /usr/share/doc/*/copyright.
+
+ 
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+
+permitted by applicable law.
+
+Last login: Thu Dec 24 23:19:14 2026 from 192.168.31.241
+
+root@zyu:~# ipcon
+
+-bash: ipcon: 未找到命令
+
+root@zyu:~# ip a
+
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+
+    inet 127.0.0.1/8 scope host lo
+
+       valid_lft forever preferred_lft forever
+
+    inet6 ::1/128 scope host noprefixroute
+
+       valid_lft forever preferred_lft forever
+
+2: enp3s0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc fq_codel state DOWN group default qlen 1000
+
+    link/ether 44:8a:5b:9a:08:6b brd ff:ff:ff:ff:ff:ff
+
+    altname enx448a5b9a086b
+
+3: enp6s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+
+    link/ether 1c:86:0b:34:42:6a brd ff:ff:ff:ff:ff:ff
+
+    altname enx1c860b34426a
+
+    inet 192.168.31.233/24 brd 192.168.31.255 scope global noprefixroute enp6s0
+
+       valid_lft forever preferred_lft forever
+
+    inet6 2409:8a34:2051:fff1:47c0:23a1:1b6c:643e/64 scope global dynamic noprefixroute
+
+       valid_lft 7120sec preferred_lft 3520sec
+
+    inet6 fe80::84d5:753f:69b2:e2b1/64 scope link noprefixroute
+
+       valid_lft forever preferred_lft forever
+
+4: docker0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
+
+    link/ether de:6f:3a:19:03:70 brd ff:ff:ff:ff:ff:ff
+
+    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+
+       valid_lft forever preferred_lft forever
+
+    inet6 fe80::dc6f:3aff:fe19:370/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+5: br-8856374a1dac: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default
+
+    link/ether 42:a6:a9:ae:78:39 brd ff:ff:ff:ff:ff:ff
+
+    inet 172.18.0.1/16 brd 172.18.255.255 scope global br-8856374a1dac
+
+       valid_lft forever preferred_lft forever
+
+6: br-e4121620413a: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
+
+    link/ether 82:55:61:10:27:f2 brd ff:ff:ff:ff:ff:ff
+
+    inet 172.19.0.1/16 brd 172.19.255.255 scope global br-e4121620413a
+
+       valid_lft forever preferred_lft forever
+
+    inet6 fe80::8055:61ff:fe10:27f2/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+33: br-9a196e7d3ba9: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
+
+    link/ether 12:db:4b:1e:60:41 brd ff:ff:ff:ff:ff:ff
+
+    inet 172.20.0.1/16 brd 172.20.255.255 scope global br-9a196e7d3ba9
+
+       valid_lft forever preferred_lft forever
+
+    inet6 fe80::10db:4bff:fe1e:6041/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+41: veth139edef@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP group default
+
+    link/ether 76:48:53:28:41:e5 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+
+    inet6 fe80::7448:53ff:fe28:41e5/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+43: vethbedb310@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP group default
+
+    link/ether c2:1e:85:2a:8b:3a brd ff:ff:ff:ff:ff:ff link-netnsid 2
+
+    inet6 fe80::c01e:85ff:fe2a:8b3a/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+44: vetha7f9dfc@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP group default
+
+    link/ether 2e:ce:23:e9:7a:74 brd ff:ff:ff:ff:ff:ff link-netnsid 3
+
+    inet6 fe80::2cce:23ff:fee9:7a74/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+45: veth4924574@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-e4121620413a state UP group default
+
+    link/ether 4a:b0:d5:d2:cd:b3 brd ff:ff:ff:ff:ff:ff link-netnsid 4
+
+    inet6 fe80::48b0:d5ff:fed2:cdb3/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+53: vethfb6eb3e@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-9a196e7d3ba9 state UP group default
+
+    link/ether 8a:e8:40:d3:d7:31 brd ff:ff:ff:ff:ff:ff link-netnsid 1
+
+    inet6 fe80::88e8:40ff:fed3:d731/64 scope link proto kernel_ll
+
+       valid_lft forever preferred_lft forever
+
+root@zyu:~# ip a | grep -i 192
+
+    inet 192.168.31.233/24 brd 192.168.31.255 scope global noprefixroute enp6s0
+
+root@zyu:~#
+
+root@zyu:~#
+
+root@zyu:~# fastfetch
+
+        _,met$$$$$gg.          root@zyu
+
+     ,g$$$$$$$$$$$$$$$P.       --------
+
+   ,g$$P""       """Y$$.".     备注: VincentZyu-福建厦门-家里云-233
+
+  ,$$P'              `$$$.     OS: Debian GNU/Linux 13 (trixie) x86_64
+
+',$$P       ,ggs.     `$$b:    Host: MS-7817 (2.0)
+
+`d$$'     ,$P"'   .    $$$     Kernel: Linux 6.12.43+deb13-amd64
+
+ $$P      d$'     ,    $$P     Uptime: 69 days, 6 hours, 2 mins
+
+ $$:      $$.   -    ,d$$'     Packages: 3412 (dpkg)
+
+ $$;      Y$b._   _,d$P'       Shell: bash 5.2.37
+
+ Y$$.    `.`"Y$$$$P"'          Display (920EH): 1920x1080 @ 60 Hz in 19" [External]
+
+ `$$b      "-.__               Cursor: Adwaita
+
+  `Y$$b                        Terminal: /dev/pts/17
+
+   `Y$$.                       CPU: Intel(R) Xeon(R) E3-1246 v3 (8) @ 3.90 GHz
+
+     `$$b.                     GPU 1: NVIDIA P104-100
+
+       `Y$$b.                  GPU 2: Intel Xeon E3-1200 v3 Processor Integrated Graphics Controller @ 1.20 GHz [Integrated]
+
+         `"Y$b._               Memory: 17.05 GiB / 31.21 GiB (55%)
+
+             `""""             Swap: 11.81 GiB / 34.33 GiB (34%)
+
+                               Disk (/): 94.41 GiB / 199.59 GiB (47%) - ext4
+
+                               Disk (/data): 192.59 GiB / 457.38 GiB (42%) - ext4
+
+                               Local IP (enp6s0): 192.168.31.233/24
+
+                               Locale: zh_CN.UTF-8
+
+ 
+
+ 
+
+ 
+
+root@zyu:~#
+
+ 
+
+我这个win和 debian 设备分别如何获取mac 地址？
+
+先说最直接的结论：Debian 这边你刚才跑的 ip a 输出里已经带出 MAC 地址了；Windows 这边 ipconfig.exe 默认不显示 MAC，需要加参数或用 PowerShell / getmac。
+一、 Debian（root@zyu）怎么查 MAC
+
+在 Linux 下没有 ipconfig，用 iproute2 的 ip 命令（你这台机器已经装好了）：
+Bash
+
+# 查看所有接口（含物理网卡、网桥、veth）
+ip link show
+
+# 只看主网卡 enp6s0 的 MAC
+cat /sys/class/net/enp6s0/address
+
+对照你贴出来的 ip a 输出，这台机器的接口对应关系很典型：
+
+    当前上网主网卡 enp6s0（192.168.31.233/24）：link/ether 1c:86:0b:34:42:6a
+
+    备用网卡 enp3s0（NO-CARRIER / 未插线）：44:8a:5b:9a:08:6b
+
+    Docker / 虚拟接口：docker0、br-*、veth* 各自也有独立的本地/随机 MAC，注意别把容器网桥当成宿主机物理网卡。
+
+验证方式：确认 link/ether 后面的 6 组十六进制数格式为 xx:xx:xx:xx:xx:xx，且接口名与你当前路由表默认出口一致（可用 ip route get 192.168.31.1 核对）。
+二、 Windows 11 IoT Enterprise LTSC（DESKTOP-28AGCCU）怎么查 MAC
+
+你现在在 PowerShell 5.1 里，任选一种最顺手的：
+PowerShell
+
+# 1. 最快看物理/活动网卡（推荐）
+Get-NetAdapter | Where-Object Status -eq 'Up' | Format-Table Name, InterfaceDescription, MacAddress
+
+# 2. 传统命令（物理地址即 MAC）
+getmac /v /fo list
+
+# 3. 仍用 ipconfig 风格查看
+ipconfig.exe /all | Select-String "Physical Address|物理地址"
+
+验证方式：核对 Ethernet（192.168.31.241）对应的 MacAddress / Physical Address 是否为 12 位十六进制（通常显示为 XX-XX-XX-XX-XX-XX）；若开了随机 MAC 或虚拟网卡，注意区分 Ethernet 与 vEthernet (WSL...)。
+三、 顺手呼应前面讲的 MAC 细节
+
+    格式差异：Linux ip 常用冒号分隔小写（1c:86:0b:34:42:6a），Windows 常见短横线分隔大写，本质都是 48 bit = 6 Byte = 12 个十六进制数。
+
+    多网卡/虚拟化提醒：Debian 上 docker0、br-*、veth* 都是软件造出来的二层接口；做局域网绑定（DHCP 静态租约 / ARP 排查）时只认 enp6s0 这类物理口。
+
+Want a 4-question MAC address and interface quiz from your outputs?
+是
+
+Windows PowerShell
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+ 
+
+Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
+
+ 
+
+PS C:\Users\VincentZyu> fastfetch.exe
+
+/////////////////  /////////////////    VincentZyu@DESKTOP-28AGCCU
+
+/////////////////  /////////////////    --------------------------
+
+/////////////////  /////////////////    备注: VincentZyu-福建厦门-打游戏开发电脑-241
+
+/////////////////  /////////////////    OS: Windows 11 IoT 企业版 LTSC (24H2) x86_64
+
+/////////////////  /////////////////    Host: BATTLE-AX B660M-D
+
+/////////////////  /////////////////    Kernel: WIN32_NT 10.0.26100.7171
+
+/////////////////  /////////////////    Uptime: 4 days, 5 hours, 26 mins
+
+/////////////////  /////////////////    Packages: 10 (scoop)
+
+                                        Shell: Windows PowerShell 5.1.26100.7019
+
+/////////////////  /////////////////    Display (U34G2G4R3): 3440x1440 in 34", 144 Hz [External]
+
+/////////////////  /////////////////    WM: Desktop Window Manager 10.0.26100.7019
+
+/////////////////  /////////////////    WM Theme: Custom - Navy blue (System: Dark, Apps: Dark)
+
+/////////////////  /////////////////    Theme: Fluent
+
+/////////////////  /////////////////    Icons: Recycle Bin
+
+/////////////////  /////////////////    Font: Microsoft YaHei UI (12pt) [Caption / Menu / Message / Status]
+
+/////////////////  /////////////////    Cursor: Windows 默认 (32px)
+
+/////////////////  /////////////////    Terminal: Windows Terminal 1.25.3551.0
+
+                                        Terminal Font: Cascadia Mono (12pt)
+
+                                        CPU: 12th Gen Intel(R) Core(TM) i5-12400F (12) @ 4.40 GHz
+
+                                        GPU 1: Parsec Virtual Display Adapter
+
+                                        GPU 2: Todesk Virtual Display Adapter
+
+                                        GPU 3: OrayIddDriver Device
+
+                                        GPU 4: MuMu Virtual Display Adapter
+
+                                        GPU 5: GameViewer Virtual Display Adapter
+
+                                        GPU 6: NVIDIA GeForce RTX 3060 @ 2.12 GHz (11.83 GiB) [Discrete]
+
+                                        Memory: 19.64 GiB / 31.84 GiB (62%)
+
+                                        Swap: 2.96 GiB / 20.00 GiB (15%)
+
+                                        Disk (C:\): 200.13 GiB / 236.44 GiB (85%) - NTFS
+
+                                        Disk (D:\): 371.24 GiB / 465.76 GiB (80%) - NTFS
+
+                                        Disk (E:\): 70.12 GiB / 476.92 GiB (15%) - NTFS
+
+                                        Disk (G:\): 891.00 GiB / 953.85 GiB (93%) - NTFS
+
+                                        Disk (K:\): 84.95 MiB / 28.65 GiB (0%) - NTFS [External]
+
+                                        Disk (X:\): 184.61 GiB / 465.75 GiB (40%) - NTFS
+
+                                        Disk (Y:\): 279.98 GiB / 298.09 GiB (94%) - NTFS
+
+                                        Local IP (Ethernet): 192.168.31.241/24
+
+                                        Locale: zh-CN
+
+ 
+
+ 
+
+ 
+
+PS C:\Users\VincentZyu> ipconfig.exe
+
+ 
+
+Windows IP Configuration
+
+ 
+
+ 
+
+Ethernet adapter Ethernet:
+
+ 
+
+   Connection-specific DNS Suffix  . :
+
+   IPv4 Address. . . . . . . . . . . : 192.168.31.241
+
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+
+   Default Gateway . . . . . . . . . : 192.168.31.1
+
+ 
+
+Tunnel adapter Teredo Tunneling Pseudo-Interface:
+
+ 
+
+   Connection-specific DNS Suffix  . :
+
+   IPv6 Address. . . . . . . . . . . : 2001:0:14c9:d502:38a8:4205:8ffa:546b
+
+   Link-local IPv6 Address . . . . . : fe80::38a8:4205:8ffa:546b%8
+
+   Default Gateway . . . . . . . . . : ::
+
+ 
+
+Ethernet adapter vEthernet (WSL (Hyper-V firewall)):
+
+ 
+
+   Connection-specific DNS Suffix  . :
+
+   Link-local IPv6 Address . . . . . : fe80::ac7:befb:27c8:190c%27
+
+   IPv4 Address. . . . . . . . . . . : 172.23.192.1
+
+   Subnet Mask . . . . . . . . . . . : 255.255.240.0
+
+   Default Gateway . . . . . . . . . :
+
+PS C:\Users\VincentZyu>
+
+PS C:\Users\VincentZyu>
+
+PS C:\Users\VincentZyu> # 1. 最快看物理/活动网卡（推荐）
+
+PS C:\Users\VincentZyu> Get-NetAdapter | Where-Object Status -eq 'Up' | Format-Table Name, InterfaceDescription, MacAddress
+
+ 
+
+Name                               InterfaceDescription                     MacAddress
+
+----                               --------------------                     ----------
+
+Ethernet                           Intel(R) Ethernet Connection (17) I219-V EC-D6-8A-CA-EE-20
+
+vEthernet (WSL (Hyper-V firewall)) Hyper-V Virtual Ethernet Adapter         00-15-5D-82-2A-CD
+
+ 
+
+ 
+
+PS C:\Users\VincentZyu>
+
+PS C:\Users\VincentZyu> # 2. 传统命令（物理地址即 MAC）
+
+PS C:\Users\VincentZyu> getmac /v /fo list
+
+ 
+
+Connection Name:  Ethernet
+
+Network Adapter:  Intel(R) Ethernet Connection (17) I219-V
+
+Physical Address: EC-D6-8A-CA-EE-20
+
+Transport Name:   \Device\Tcpip_{AB3DE78C-3CE6-4AC7-9FDF-E4B5287023C1}
+
+PS C:\Users\VincentZyu>
+
+PS C:\Users\VincentZyu> # 3. 仍用 ipconfig 风格查看
+
+PS C:\Users\VincentZyu> ipconfig.exe /all | Select-String "Physical Address|物理地址"
+
+ 
+
+   Physical Address. . . . . . . . . : EC-D6-8A-CA-EE-20
+
+   Physical Address. . . . . . . . . : 00-00-00-00-00-00-00-E0
+
+   Physical Address. . . . . . . . . : 00-15-5D-82-2A-CD
+
+ 
+
+ 
+
+PS C:\Users\VincentZyu>
+
+PS C:\Users\VincentZyu>  
+
+ 
+
+root@zyu:~# fastfetch
+
+        _,met$$$$$gg.          root@zyu
+
+     ,g$$$$$$$$$$$$$$$P.       --------
+
+   ,g$$P""       """Y$$.".     备注: VincentZyu-福建厦门-家里云-233
+
+  ,$$P'              `$$$.     OS: Debian GNU/Linux 13 (trixie) x86_64
+
+',$$P       ,ggs.     `$$b:    Host: MS-7817 (2.0)
+
+`d$$'     ,$P"'   .    $$$     Kernel: Linux 6.12.43+deb13-amd64
+
+ $$P      d$'     ,    $$P     Uptime: 69 days, 6 hours, 3 mins
+
+ $$:      $$.   -    ,d$$'     Packages: 3412 (dpkg)
+
+ $$;      Y$b._   _,d$P'       Shell: bash 5.2.37
+
+ Y$$.    `.`"Y$$$$P"'          Display (920EH): 1920x1080 @ 60 Hz in 19" [External]
+
+ `$$b      "-.__               Cursor: Adwaita
+
+  `Y$$b                        Terminal: /dev/pts/17
+
+   `Y$$.                       CPU: Intel(R) Xeon(R) E3-1246 v3 (8) @ 3.90 GHz
+
+     `$$b.                     GPU 1: NVIDIA P104-100
+
+       `Y$$b.                  GPU 2: Intel Xeon E3-1200 v3 Processor Integrated Graphics Controller @ 1.20 GHz [Integrated]
+
+         `"Y$b._               Memory: 17.08 GiB / 31.21 GiB (55%)
+
+             `""""             Swap: 11.81 GiB / 34.33 GiB (34%)
+
+                               Disk (/): 94.41 GiB / 199.59 GiB (47%) - ext4
+
+                               Disk (/data): 192.59 GiB / 457.38 GiB (42%) - ext4
+
+                               Local IP (enp6s0): 192.168.31.233/24
+
+                               Locale: zh_CN.UTF-8
+
+ 
+
+ 
+
+ 
+
+root@zyu:~# # 查看所有接口（含物理网卡、网桥、veth）
+
+ip link show
+
+ 
+
+# 只看主网卡 enp6s0 的 MAC
+
+cat /sys/class/net/enp6s0/address
+
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+
+2: enp3s0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc fq_codel state DOWN mode DEFAULT group default qlen 1000
+
+    link/ether 44:8a:5b:9a:08:6b brd ff:ff:ff:ff:ff:ff
+
+    altname enx448a5b9a086b
+
+3: enp6s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+
+    link/ether 1c:86:0b:34:42:6a brd ff:ff:ff:ff:ff:ff
+
+    altname enx1c860b34426a
+
+4: docker0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default
+
+    link/ether de:6f:3a:19:03:70 brd ff:ff:ff:ff:ff:ff
+
+5: br-8856374a1dac: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default
+
+    link/ether 42:a6:a9:ae:78:39 brd ff:ff:ff:ff:ff:ff
+
+6: br-e4121620413a: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default
+
+    link/ether 82:55:61:10:27:f2 brd ff:ff:ff:ff:ff:ff
+
+33: br-9a196e7d3ba9: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default
+
+    link/ether 12:db:4b:1e:60:41 brd ff:ff:ff:ff:ff:ff
+
+41: veth139edef@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP mode DEFAULT group default
+
+    link/ether 76:48:53:28:41:e5 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+
+43: vethbedb310@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP mode DEFAULT group default
+
+    link/ether c2:1e:85:2a:8b:3a brd ff:ff:ff:ff:ff:ff link-netnsid 2
+
+44: vetha7f9dfc@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP mode DEFAULT group default
+
+    link/ether 2e:ce:23:e9:7a:74 brd ff:ff:ff:ff:ff:ff link-netnsid 3
+
+45: veth4924574@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-e4121620413a state UP mode DEFAULT group default
+
+    link/ether 4a:b0:d5:d2:cd:b3 brd ff:ff:ff:ff:ff:ff link-netnsid 4
+
+53: vethfb6eb3e@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-9a196e7d3ba9 state UP mode DEFAULT group default
+
+    link/ether 8a:e8:40:d3:d7:31 brd ff:ff:ff:ff:ff:ff link-netnsid 1
+
+1c:86:0b:34:42:6a
+
+root@zyu:~#
+
+ 
+
+那你帮我看看我这两个设备都有哪些mac ？分别做啥用 分别属于哪些组织 标识？
+
+你这两台机器的接口把物理网卡、虚拟交换机、容器网桥/veth全凑齐了，刚好是一份很标准的二层地址样本。先看两个关键的“底层标识规则”，再逐个拆表：
+
+    U/L 位（本地管理标志）：首字节从右往左数第 2 个 bit（byte0 & 0x02）为 0 是 IEEE 全球分配（UAA），为 1 是本地管理地址（LAA，常见于软件/容器/虚拟化自动生成，不走 IEEE 厂商库）。
+
+    I/G 位（组播/单播标志）：首字节最低位（byte0 & 0x01）为 0 是单播地址，你列出的这些接口 MAC 全是单播。
+
+一、 Windows 11（DESKTOP-28AGCCU）的 MAC 清单
+
+接口 / 伪接口
+	
+
+地址
+	
+
+归属 / 标识类型
+	
+
+作用
+
+Ethernet（Intel I219-V）
+	
+
+EC-D6-8A-CA-EE-20
+	
+
+OUI EC:D6:8A（IEEE MA-L，登记为 Shenzhen JMicron Intelligent Technology，UAA）
+	
+
+主有线网卡，走 192.168.31.241/24 进局域网与外网
+
+vEthernet (WSL...)
+	
+
+00-15-5D-82-2A-CD
+	
+
+OUI 00:15:5D（Microsoft Corporation Hyper-V 块，UAA）
+	
+
+Hyper-V / WSL 虚拟交换机端口（172.23.192.1），负责宿主机与 WSL 间二层通信
+
+隧道伪接口（ipconfig /all 中间那条）
+	
+
+00-00-00-00-00-00-00-E0
+	
+
+非以太网 MAC（8 字节伪接口/EUI-64 占位形态）
+	
+
+隧道适配器的占位物理地址，不参与真实以太网帧寻址
+
+(注：EC:D6:8A 在 IEEE 注册库里对应的是厂商/组织前缀，不代表网卡芯片本身不是 Intel——板载/模块集成时有时会看到前缀与驱动型号不完全一一对应。)
+二、 Debian 13（root@zyu）的 MAC 清单
+1. 环回与物理/板载网卡
+
+接口
+	
+
+地址
+	
+
+归属 / 标识类型
+	
+
+作用
+
+lo
+	
+
+00:00:00:00:00:00
+	
+
+全零环回地址
+	
+
+本机协议栈自环，不上物理线缆
+
+enp3s0
+	
+
+44:8a:5b:9a:08:6b
+	
+
+OUI 44:8A:5B（IEEE MA-L，Micro-Star INT'L CO., LTD. / 微星，UAA）
+	
+
+备用/未插线网卡（当前 NO-CARRIER / DOWN）
+
+enp6s0
+	
+
+1c:86:0b:34:42:6a
+	
+
+OUI 1C:86:0B（IEEE MA-L，Guangdong Taiying Technology，UAA）
+	
+
+当前主力上网网卡（192.168.31.233/24）
+2. Docker 网桥与容器虚拟对（veth）
+
+这批地址首字节分别是 DE、42、82、12、76、C2、2E、4A、8A，二进制最低第二位全是 1，属于 LAA（本地管理地址），没有对应 IEEE 厂商 OUI：
+
+    网桥接口（二层交换虚拟口）
+
+        docker0：de:6f:3a:19:03:70（默认 Docker bridge，172.17.0.1/16）
+
+        br-8856374a1dac：42:a6:a9:ae:78:39（自定义 Compose/Docker 网络，172.18.0.1/16，当前 DOWN）
+
+        br-e4121620413a：82:55:61:10:27:f2（自定义 Docker 网络，172.19.0.1/16）
+
+        br-9a196e7d3ba9：12:db:4b:1e:60:41（自定义 Docker 网络，172.20.0.1/16）
+
+    veth 成对虚拟网卡（连进网桥的“网线另一头”）
+
+        veth139edef（76:48:53:28:41:e5）、vethbedb310（c2:1e:85:2a:8b:3a）、vetha7f9dfc（2e:ce:23:e9:7a:74）：挂在 docker0 上
+
+        veth4924574（4a:b0:d5:d2:cd:b3）：挂在 br-e4121620413a 上
+
+        vethfb6eb3e（8a:e8:40:d3:d7:31）：挂在 br-9a196e7d3ba9 上
+
+三、 实操结论
+
+    做路由器 DHCP 静态绑定、WOL 唤醒或局域网 ARP 排障时，只盯 EC-D6-8A-CA-EE-20（Win）和 1c:86:0b:34:42:6a（Debian）即可；br-* 和 veth* 属于宿主机内部容器二层转发，改名或重建容器时会变。

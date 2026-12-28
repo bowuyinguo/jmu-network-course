@@ -1,0 +1,8 @@
+{
+  "name": "Remix 计算机网络复习捏",
+  "description": "计算机网络复习捏",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
